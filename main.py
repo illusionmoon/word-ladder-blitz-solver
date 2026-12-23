@@ -1,7 +1,7 @@
 import os
 
 
-def expand_level(frontier, dist_self, dist_other, depth_self, word_set, length, best):
+def expand_level(frontier, dist_self, dist_other, depth_self, word_set, length, best, lower):
     nd = depth_self + 1
     new_frontier = []
     append = new_frontier.append
@@ -23,6 +23,8 @@ def expand_level(frontier, dist_self, dist_other, depth_self, word_set, length, 
                         total = nd + od
                         if best is None or total < best:
                             best = total
+                            if best == lower:
+                                return new_frontier, best
             buf[i] = orig
     return new_frontier, best
 
@@ -37,14 +39,15 @@ def solve_case(word_set, start, target, length):
     df = 0
     db = 0
     best = None
+    lower = sum(1 for a, b in zip(start, target) if a != b)
     while front_f and front_b:
         if best is not None and df + db >= best:
             break
         if len(front_f) <= len(front_b):
-            front_f, best = expand_level(front_f, dist_f, dist_b, df, word_set, length, best)
+            front_f, best = expand_level(front_f, dist_f, dist_b, df, word_set, length, best, lower)
             df += 1
         else:
-            front_b, best = expand_level(front_b, dist_b, dist_f, db, word_set, length, best)
+            front_b, best = expand_level(front_b, dist_b, dist_f, db, word_set, length, best, lower)
             db += 1
     return best if best is not None else -1
 
